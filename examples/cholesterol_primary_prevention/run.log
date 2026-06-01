@@ -1,0 +1,112 @@
+==============================================================================
+deep_research run log — cholesterol primary prevention
+==============================================================================
+project slug:   cholesterol-primary-prevention
+created at:     2026-06-01T10:42Z
+completed at:   2026-06-01T18:55Z
+agent runtime:  Claude Agent SDK, three concurrent Pass-1 subagents,
+                one sequential Synthesizer.
+
+------------------------------------------------------------------------------
+Phase 1 — Protocol pre-registration
+------------------------------------------------------------------------------
+Status:         planned → protocol_gated
+Gate 1:         approved by user 2026-06-01T11:14Z
+
+------------------------------------------------------------------------------
+Phase 2 — Pass-1 triage
+------------------------------------------------------------------------------
+Status:         protocol_gated → pass1_running
+
+Scout
+  queries_run:           42  (7 protocol queries × 6 sources)
+  unique_hits_kept:      89
+  sources_with_zero_hits: ["arxiv"]      # expected — clinical question
+
+Skeptic
+  counter_query_count:   18
+  refutes_kept:          11
+  mixed_kept:             7
+  retractions_found:      2     # one 2019 statin meta-analysis, one 2021
+                                # PCSK9 cohort study; both written as
+                                # refute-side rows referencing the
+                                # original DOI.
+
+Methodologist
+  rows_graded:           107   # 89 scout + 18 skeptic
+  effect_sizes_extracted: 23
+  rows_flagged_unclear:   14   # all flagged with notes='unclear from abstract'
+
+Corpus rollup after Pass-1 reconciliation:
+  by stance:
+    background:   71
+    supports:      0   # nothing claimed support yet — Phase 4 sets stance
+    refutes:      13   # skeptic + retractions
+    mixed:         7
+  by tier:
+    tier 1:       58
+    tier 2:        4
+    tier 3:       29
+    tier 4:        0   # blogs/news intentionally excluded by protocol
+  retractions:    2
+
+------------------------------------------------------------------------------
+Gate 2 — Pass-2 spend approval
+------------------------------------------------------------------------------
+Gate 2:         approved by user 2026-06-01T14:02Z
+Approved Pass-2 candidate count: 18 (capped at pass2_max_full_text_retrievals=20)
+
+------------------------------------------------------------------------------
+Phase 3 — Pass-2 full-text retrieval
+------------------------------------------------------------------------------
+Status:         pass1_gated → pass2_running
+
+  candidates_selected:   18
+  retrieved_full_text:   13     # OA via Unpaywall + crossref direct
+  abstract_only:          3     # paywalled, no OA copy
+  unavailable:            2     # DOI resolution failed
+
+------------------------------------------------------------------------------
+Phase 4 — Synthesis
+------------------------------------------------------------------------------
+Status:         pass2_running → synthesizing
+
+Synthesizer (one sequential subagent):
+  tool_calls_used:       38 / 50
+  claims_drafted:        24
+  claims_cut:             3   # cited rows' quote_span did not contain the
+                              # paraphrased number after full-text retrieval.
+                              # Cut claims rewritten as
+                              # 'evidence is insufficient to determine X'.
+  n_cited:               21
+  rows_updated_with_quote_span:  21   # synth wrote quote_span + locator
+                                      # for every cited row before citing.
+  stance_assignments:
+    supports:             9
+    refutes:              6
+    mixed:                6
+  visuals_rendered:       forest plot (ACM panel + MACE panel),
+                          PRISMA flow,
+                          stance × tier heat-table,
+                          effect-size summary table.
+  complete:               true
+
+------------------------------------------------------------------------------
+Phase 5 — Closure
+------------------------------------------------------------------------------
+Status:         synthesizing → complete
+Synthesis doc:  see synthesis.md / synthesis.docx in this directory.
+
+------------------------------------------------------------------------------
+Notes worth keeping for future runs
+------------------------------------------------------------------------------
+- Skeptic counter-queries on "fails to replicate" and "publication bias"
+  surfaced two papers that Scout's straight queries missed even at 6 sources.
+- Two of the three cut claims involved the absolute-risk-reduction figure
+  often cited in popular summaries. The verbatim quote spans in the
+  cited papers expressed relative risk only; the absolute number was a
+  derivation that the synthesizer would not commit to without a row
+  saying so verbatim.
+- The retraction sweep was cheap (one crossref ping per Scout hit's DOI)
+  and caught two non-trivial entries. Worth keeping as a fixed Skeptic
+  task on every run.
