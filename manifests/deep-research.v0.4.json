@@ -1,5 +1,4 @@
 {
-  "$schema": "https://toolspace.yepgent.com/schemas/install-manifest-v0.4.json",
   "manifest_version": "0.4",
   "tool": {
     "namespace": "drknowhow",
