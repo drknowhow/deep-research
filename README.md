@@ -138,7 +138,7 @@ Apache-2.0. See `LICENSE`.
 
 ## Author
 
-Maintained by Dimitri Tselenchuk ([@drknowhow](https://github.com/drknowhow)).
+Maintained by Dimitri T ([@drknowhow](https://github.com/drknowhow)).
 This protocol was extracted from the [Yep agent](https://yepgent.com) and
 generalized for reuse by other agent owners.
 
