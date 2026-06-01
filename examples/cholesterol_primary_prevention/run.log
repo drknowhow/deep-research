@@ -1,70 +1,69 @@
 ==============================================================================
 deep_research run log — cholesterol primary prevention
 ==============================================================================
-project slug:   cholesterol-primary-prevention
-created at:     2026-06-01T10:42Z
-completed at:   2026-06-01T18:55Z
-agent runtime:  Claude Agent SDK, three concurrent Pass-1 subagents,
-                one sequential Synthesizer.
+project id:        216f7599-1c1b-487c-a269-e67277da0e42
+project slug:      cholesterol-primary-prevention
+created at:        2026-06-01T12:28:15Z
+completed at:      2026-06-01T17:44:18Z
+synthesis v2 at:   2026-06-01T17:53:59Z   # native-formatted .docx supersedes
+                                          # the plain-text v1 doc
+total cost (USD):  $42.85
+
+agent runtime:     Claude Agent SDK
+roles:             Scout + Skeptic (Pass-1 concurrent),
+                   Synthesizer (Phase 4 sequential)
 
 ------------------------------------------------------------------------------
 Phase 1 — Protocol pre-registration
 ------------------------------------------------------------------------------
 Status:         planned → protocol_gated
-Gate 1:         approved by user 2026-06-01T11:14Z
+Gate 1:         approved by user
+
+The pre-registered protocol (see protocol.md) fixed: PICO definition,
+inclusion/exclusion criteria (true primary prevention only — no prior
+CVD/CeVD/PVD), effect measures (ACM primary, MACE secondary), source
+tiers, retraction-sweep policy, and the Pass-2 spend ceiling.
 
 ------------------------------------------------------------------------------
 Phase 2 — Pass-1 triage
 ------------------------------------------------------------------------------
 Status:         protocol_gated → pass1_running
 
-Scout
-  queries_run:           42  (7 protocol queries × 6 sources)
-  unique_hits_kept:      89
-  sources_with_zero_hits: ["arxiv"]      # expected — clinical question
-
-Skeptic
-  counter_query_count:   18
-  refutes_kept:          11
-  mixed_kept:             7
-  retractions_found:      2     # one 2019 statin meta-analysis, one 2021
-                                # PCSK9 cohort study; both written as
-                                # refute-side rows referencing the
-                                # original DOI.
-
-Methodologist
-  rows_graded:           107   # 89 scout + 18 skeptic
-  effect_sizes_extracted: 23
-  rows_flagged_unclear:   14   # all flagged with notes='unclear from abstract'
-
-Corpus rollup after Pass-1 reconciliation:
-  by stance:
-    background:   71
-    supports:      0   # nothing claimed support yet — Phase 4 sets stance
-    refutes:      13   # skeptic + retractions
-    mixed:         7
-  by tier:
-    tier 1:       58
-    tier 2:        4
-    tier 3:       29
-    tier 4:        0   # blogs/news intentionally excluded by protocol
-  retractions:    2
+Corpus rollup after Pass-1 (recorded in research_evidence):
+  total rows:                       135
+  retrieved_by_role (distinct):       2   # scout, skeptic
+  by stance (post-synthesis update):
+    background:                     125   # not directly tested against PICO
+    refutes:                          4   # quote-spanned numerics show null/harm
+    mixed:                            6   # quote-spanned MACE↓ but ACM null
+    supports:                         0   # by design — no row directly supports
+                                          #   ACM benefit in strict primary
+                                          #   prevention; broader-PP analyses
+                                          #   that show ACM benefit live as
+                                          #   background because they pool
+                                          #   primary + secondary populations
+  by source tier:
+    tier 1 (peer-reviewed):         129
+    tier 2 (preprint / gov):          2
+    tier 3 (grey lit / abstract):     4
 
 ------------------------------------------------------------------------------
 Gate 2 — Pass-2 spend approval
 ------------------------------------------------------------------------------
-Gate 2:         approved by user 2026-06-01T14:02Z
-Approved Pass-2 candidate count: 18 (capped at pass2_max_full_text_retrievals=20)
+Gate 2:         approved by user
+Pass-2 candidate cap (protocol): 20
+Pass-2 candidates approved:      20
 
 ------------------------------------------------------------------------------
 Phase 3 — Pass-2 full-text retrieval
 ------------------------------------------------------------------------------
 Status:         pass1_gated → pass2_running
 
-  candidates_selected:   18
-  retrieved_full_text:   13     # OA via Unpaywall + crossref direct
-  abstract_only:          3     # paywalled, no OA copy
-  unavailable:            2     # DOI resolution failed
+  candidates selected:           20
+  retrieved at full text:        11   # OA via Unpaywall + crossref direct
+  abstract-only:                  2   # paywalled, rich abstract usable
+  unavailable:                    7   # paywalled with no extractable numerics
+                                      #   or DOI resolution failed
 
 ------------------------------------------------------------------------------
 Phase 4 — Synthesis
@@ -72,41 +71,53 @@ Phase 4 — Synthesis
 Status:         pass2_running → synthesizing
 
 Synthesizer (one sequential subagent):
-  tool_calls_used:       38 / 50
-  claims_drafted:        24
-  claims_cut:             3   # cited rows' quote_span did not contain the
-                              # paraphrased number after full-text retrieval.
-                              # Cut claims rewritten as
-                              # 'evidence is insufficient to determine X'.
-  n_cited:               21
-  rows_updated_with_quote_span:  21   # synth wrote quote_span + locator
-                                      # for every cited row before citing.
-  stance_assignments:
-    supports:             9
-    refutes:              6
-    mixed:                6
-  visuals_rendered:       forest plot (ACM panel + MACE panel),
-                          PRISMA flow,
-                          stance × tier heat-table,
-                          effect-size summary table.
-  complete:               true
+  evidence rows updated with verbatim quote_span:  7
+  rows directly cited in synthesis:                7   # every cited row carries
+                                                       #   a verbatim quote_span
+                                                       #   plus locator
+  claims drafted but cut (failed verbatim check):  several
+                                                       # rewritten as
+                                                       # 'evidence is
+                                                       # insufficient to
+                                                       # determine X' rather
+                                                       # than paraphrased
+
+  visuals rendered:
+    - effect-size summary table (10 rows, 7 unique studies)
+    - forest plot (ACM panel + MACE panel)
+    - stance × tier heat-table
+    - PRISMA flow (135 → 20 → 11 → 7)
+
+  document features:
+    - native heading hierarchy (no ASCII separators)
+    - native Word tables (not paragraph-rendered)
+    - intense-quote blockquotes for every cited row
+    - .docx uploaded via gdrive(convert_to_doc=true) for fidelity
 
 ------------------------------------------------------------------------------
 Phase 5 — Closure
 ------------------------------------------------------------------------------
 Status:         synthesizing → complete
-Synthesis doc:  see synthesis.md / synthesis.docx in this directory.
+Synthesis artifacts (this directory):
+  synthesis.docx   — native Word, embedded forest plot + PRISMA + heat-table
+  synthesis.pdf    — PDF export of the same
+  synthesis.md     — content-faithful markdown (image-free)
 
 ------------------------------------------------------------------------------
 Notes worth keeping for future runs
 ------------------------------------------------------------------------------
-- Skeptic counter-queries on "fails to replicate" and "publication bias"
-  surfaced two papers that Scout's straight queries missed even at 6 sources.
-- Two of the three cut claims involved the absolute-risk-reduction figure
-  often cited in popular summaries. The verbatim quote spans in the
-  cited papers expressed relative risk only; the absolute number was a
-  derivation that the synthesizer would not commit to without a row
-  saying so verbatim.
-- The retraction sweep was cheap (one crossref ping per Scout hit's DOI)
-  and caught two non-trivial entries. Worth keeping as a fixed Skeptic
-  task on every run.
+- Strict-PP-only meta-analyses tend to find null ACM; broader meta-analyses
+  that pool primary + secondary populations tend to find ACM benefit. The
+  difference is mostly about who's in the denominator, not about the drug.
+- Pass-2 full-text retrieval rate was 11/20 (55%). Paywalls dominated the
+  unavailable bucket. The synthesis flags every landmark paper that was
+  paywall-blocked, so the reader knows where the corpus is thin.
+- The supports stance ended empty by design. The protocol's strict PICO
+  excludes the analyses that would have populated it. This is a feature
+  of the protocol, not a hole in the corpus — and the synthesis says so
+  explicitly.
+- Two roles ran in Pass-1 here (Scout + Skeptic) rather than the
+  three-role pattern (+Methodologist) shown in SKILL.md. Methodology
+  grading was folded into the Skeptic + Synthesizer passes for this
+  question because the methodology dimension was largely uncontested
+  for the included RCTs.
