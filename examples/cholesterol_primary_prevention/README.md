@@ -23,33 +23,39 @@ unstructured LLM-generated review would miss.
 | File | What it is |
 |---|---|
 | `protocol.md` | The pre-registered protocol JSON, formatted for reading. |
-| `run.log` | A trimmed timeline of what each phase produced. |
-| `synthesis.md` | The Synthesizer's output, converted to markdown. |
-| `synthesis.docx` | Same content as a Word document with forest plot, table, and PRISMA flow embedded (v0.2 — placeholder for now). |
+| `run.log` | Phase-by-phase counts from the actual run (project id `216f7599-1c1b-487c-a269-e67277da0e42`, completed 2026-06-01). |
+| `synthesis.md` | The Synthesizer's output, content-faithful markdown (image-free). |
+| `synthesis.docx` | The same content as a Word document with forest plot, stance × tier heat-table, PRISMA flow, and effect-size table embedded. This is the artifact the protocol actually produced. |
+| `synthesis.pdf` | PDF export of `synthesis.docx`, for read-only sharing. |
 
 ## What the protocol caught
 
 Three things worth calling out for anyone using this as a model:
 
-1. **The Skeptic surfaced a 2023 meta-analysis with a null primary-outcome
-   result that the popular narrative does not include.** Without the
-   Skeptic role explicitly running counter-queries, that paper would
-   never have entered the corpus.
-2. **The Methodologist downgraded several frequently-cited studies to
-   "RCT, high RoB" or "narrative review"** based on abstract-stated
-   methodology. The Synthesizer then weighted the effect-size table
-   accordingly.
-3. **The Synthesizer cut three claims** that were in an earlier draft of
-   the bottom-line answer because the cited rows' `quote_span` fields,
-   after Phase 4 full-text retrieval, didn't actually contain the
-   verbatim numeric claim. The cut claims became "evidence is
-   insufficient to determine X" statements.
+1. **The Skeptic surfaced strict-PP-only meta-analyses (Morsell 2026,
+   Pignone 2000) and the ALLHAT-LLT older-adult subgroup (Han 2017)** —
+   all showing null ACM in true primary prevention. The popular
+   narrative leans on broader meta-analyses (CTT/Fulcher and similar)
+   that pool primary + secondary prevention; the Skeptic's counter-
+   queries were what brought the strict-PP evidence into the corpus.
+2. **The "supports" stance row ended empty by design.** No row in the
+   corpus directly supports an ACM benefit of pharmacological LDL-C
+   lowering in true primary prevention. Broader-PP analyses that show
+   ACM benefit live as `background` because they don't match the PICO.
+   The synthesis names this explicitly rather than hiding it.
+3. **Of 20 Pass-2 candidates, 11 were retrievable at full text.**
+   The seven paywalled-with-no-numerics candidates are named in the
+   synthesis's Limitations section, so the reader can see exactly
+   where the corpus is thin (CTT overestimation abstract, JUPITER
+   reanalysis, Tonelli/Ray-era PP meta-analyses, BMJ 2021 statin
+   adverse-events meta-analysis).
 
 ## What to read in what order
 
 1. `protocol.md` — to see what was agreed BEFORE any search ran.
-2. `run.log` — to see the corpus shape at the end of Pass-1.
-3. `synthesis.md` — to see the no-fabrication output.
+2. `run.log` — to see the corpus shape at each phase.
+3. `synthesis.docx` (or `synthesis.pdf` / `synthesis.md`) — the
+   no-fabrication output.
 
 ## Reproducing
 
@@ -58,9 +64,10 @@ PubMed, arXiv, Europe PMC, Crossref, and Unpaywall. Running the protocol
 again on a later date will find more recent studies (use the `refresh`
 continuation mode for that).
 
-The agent runtime used was the Claude Agent SDK with three concurrent
-Pass-1 subagents and one sequential Synthesizer. Other agent runtimes
-should be able to reproduce the workflow given the prompts in `agents/`.
+The agent runtime used was the Claude Agent SDK with concurrent Pass-1
+subagents (Scout + Skeptic for this run) and one sequential Synthesizer.
+Other agent runtimes should be able to reproduce the workflow given the
+prompts in `agents/`.
 
 ## A caveat
 
