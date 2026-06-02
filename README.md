@@ -34,7 +34,7 @@ The output is a structured document with native heading hierarchy,
 effect-size table, forest plot, blockquoted citations, and a full
 reference list. It is meant to be defensible under adversarial re-read.
 
-## What ships in v0.1.0
+## What ships in v0.2.0
 
 | Path | What's in it |
 |---|---|
@@ -46,20 +46,33 @@ reference list. It is meant to be defensible under adversarial re-read.
 | `agents/methodologist.md` | Pass-1 design-grading role prompt. |
 | `agents/synthesizer.md` | Phase 4 no-fabrication role prompt. |
 | `agents/critic.md` | Continuation mode `critique` role prompt. |
+| `lib/scholar.py` | stdlib-urllib adapter over OpenAlex, Semantic Scholar, PubMed, arXiv, Europe PMC, Crossref, and Unpaywall. |
+| `lib/synthesis_doc_builder.py` | `python-docx` + `matplotlib` helper that renders the synthesis doc (forest plot, PRISMA flow, stance heat-table) with a pluggable upload callback. |
 | `manifests/deep-research.v0.4.json` | install-manifest-spec v0.4 declaration. |
 | `examples/cholesterol_primary_prevention/` | A real run, end to end. |
+| `tests/` | stdlib `unittest` smoke tests. Network-free. |
 
-## What's NOT in v0.1.0 (lands in v0.2.0)
+## What's new in v0.2.0
 
-- `lib/scholar.py` — a stdlib-urllib adapter over OpenAlex, Semantic
-  Scholar, PubMed, arXiv, Europe PMC, Crossref, and Unpaywall.
-- `lib/synthesis_doc_builder.py` — `python-docx` + `matplotlib` helper
-  that renders the synthesis doc (forest plot, PRISMA flow, stance heat-table)
-  with a pluggable upload callback.
+- **`lib/scholar.py`** — six free academic APIs behind one normalized hit
+  schema. stdlib only. Configure the polite-pool contact email at install
+  time via `scholar.configure(contact_email=...)` or the
+  `SCHOLAR_CONTACT_EMAIL` env var. Embedding-based dedup in `multi_search`
+  is pluggable — wire your runtime's embeddings provider via
+  `scholar.set_embedding_deduper(fn)` or leave it unregistered and
+  fall back to DOI / title-hash dedup.
+- **`lib/synthesis_doc_builder.py`** — decoupled upload via dependency
+  injection. Pass an `Uploader` callable
+  (`(local_path, name, mime_type) -> dict`) and the helper hands your
+  builder the local `.docx`; no uploader = no upload, you keep the file.
+  matplotlib + python-docx are soft deps gated behind the `[viz]` extra.
+- **`pyproject.toml`** — installable package. Core is stdlib-only.
+- **Tests** — `tests/test_scholar_smoke.py` and
+  `tests/test_synthesis_doc_builder_smoke.py`. Run with
+  `python -m unittest discover tests`.
 
-A working reference implementation of both lives upstream in the Yep agent
-codebase. Pointers in the SKILL.md text. v0.2.0 will extract them with
-their agent-runtime couplings stripped.
+A working reference of both modules also lives upstream in the
+[Yep agent](https://yepgent.com) codebase.
 
 ## Agent-runtime compatibility
 
@@ -78,7 +91,16 @@ agent runtime provides.
 
 ## Quickstart
 
-1. Pick your database:
+1. Install (the `[viz]` extra pulls `python-docx` + `matplotlib` + `numpy`
+   for the synthesis doc builder; omit it if you only need the protocol +
+   scholar adapter):
+   ```bash
+   pip install "deep-research[viz]"
+   # or, from a clone:
+   pip install -e ".[viz]"
+   ```
+
+2. Pick your database:
    ```bash
    # PostgreSQL
    psql "$DATABASE_URL" < schema/schema.sql
@@ -87,23 +109,27 @@ agent runtime provides.
    sqlite3 deep_research.db < schema/schema_sqlite.sql
    ```
 
-2. Read `SKILL.md` end to end. The protocol is short. The gates are not
+3. Read `SKILL.md` end to end. The protocol is short. The gates are not
    optional.
 
-3. Pick a question. Draft the protocol JSON per the schema in `SKILL.md`.
+4. Pick a question. Draft the protocol JSON per the schema in `SKILL.md`.
    Save it. Walk through Gate 1 with a human.
 
-4. On approval, fan out the three Pass-1 subagents with the prompts in
+5. On approval, fan out the three Pass-1 subagents with the prompts in
    `agents/`. Each writes its `research_searches` audit rows and
-   `research_evidence` candidate rows.
+   `research_evidence` candidate rows. Wire `lib.scholar.scholar(...)`
+   in for the search calls.
 
-5. Roll up the corpus. Walk through Gate 2. Approve, revise, or abort.
+6. Roll up the corpus. Walk through Gate 2. Approve, revise, or abort.
 
-6. On approval, run Pass-2 retrieval. Stage extracted text.
+7. On approval, run Pass-2 retrieval. Stage extracted text.
 
-7. Run the Synthesizer. Read the hard-rules block at the top of
+8. Run the Synthesizer. Read the hard-rules block at the top of
    `agents/synthesizer.md` first. The Synthesizer's job is to NOT make
-   anything up; that job is harder than it sounds.
+   anything up; that job is harder than it sounds. Use
+   `lib.synthesis_doc_builder.build_synthesis_doc(inputs, uploader=...)`
+   for the artifact — pass your own uploader for Drive/S3 wiring, or
+   omit it to keep the local `.docx`.
 
 ## Worked example: cholesterol primary prevention
 
