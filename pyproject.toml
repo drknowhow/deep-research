@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-research"
+version = "0.2.0"
+description = "Protocol-first, gated, multi-agent literature investigation with no-fabrication enforced via verbatim quote spans."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Dimitri T", email = "" }]
+keywords = [
+    "research",
+    "literature-review",
+    "meta-analysis",
+    "agents",
+    "no-fabrication",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+# Core deps: stdlib only. The scholar adapter uses urllib + xml.etree.
+dependencies = []
+
+[project.optional-dependencies]
+# Synthesis doc builder (forest plot, PRISMA flow, heat-table, .docx).
+viz = [
+    "python-docx>=1.0",
+    "matplotlib>=3.7",
+    "numpy>=1.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/drknowhow/deep-research"
+Issues = "https://github.com/drknowhow/deep-research/issues"
+
+[tool.setuptools.packages.find]
+include = ["lib*"]

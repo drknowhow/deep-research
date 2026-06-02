@@ -1,7 +1,7 @@
 ---
 name: deep_research
 description: Protocol-first, gated, multi-agent literature investigation. Use when a question warrants citation-grade synthesis with traceable provenance — "what does the evidence say about X", "meta-analysis on Y", "systematic review of Z". Two human gates, four-role crew, no-fabrication enforced via verbatim quote spans.
-version: 0.1.0
+version: 0.2.0
 license: Apache-2.0
 homepage: https://github.com/drknowhow/deep-research
 ---
@@ -221,9 +221,12 @@ The synthesis ships as a structured document with:
   `— Author Year, DOI:...` in italic.
 - References list with full DOI per row.
 
-`lib/synthesis_doc_builder.py` (when ported in v0.2) produces a `.docx` with
-all of the above via `python-docx` + `matplotlib`. v0.1.0 ships the data
-model and rendering spec; orchestrators wire in their own document builder.
+`lib/synthesis_doc_builder.py` produces a `.docx` with all of the above
+via `python-docx` + `matplotlib`. Install the optional `[viz]` extra
+(`pip install "deep-research[viz]"`) and pass an `Uploader` callable —
+`(local_path, name, mime_type) -> {"doc_id": ..., "web_url": ...}` —
+to wire upload into your runtime. Without an uploader, the helper
+returns the local `.docx` path and lets you ship it yourself.
 
 UPDATE `research_evidence` rows the synthesizer cites to set
 `supports_or_refutes` to the correct stance.
